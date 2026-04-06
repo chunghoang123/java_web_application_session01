@@ -1,0 +1,12 @@
+1. Phân tích & Thiết kế
+Mục tiêu: Tự động cảnh báo khi số dư (balance) của người chơi xuống dưới 5.000 VNĐ.
+
+Input: username (String), balance (double), isVipArea (boolean).
+
+Output: Thông báo Popup (cho khu VIP) hoặc Âm thanh (cho khu Thường).
+
+Kỹ thuật DI sử dụng: Constructor Injection.
+
+Lý do chọn: Đảm bảo tính bất biến (Immutability) cho các dịch vụ cảnh báo và giúp hệ thống "Fail-fast" (báo lỗi ngay khi khởi động nếu thiếu Dependency). Đây là cách tốt nhất để Unit Test các kịch bản lỗi mạng hoặc dữ liệu.
+
+Xử lý bẫy dữ liệu: Sử dụng kỹ thuật "Validation" đầu luồng để chặn null/empty username và balance < 0, tránh gây Crash hệ thống cốt lõi.

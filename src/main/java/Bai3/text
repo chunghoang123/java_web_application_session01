@@ -1,0 +1,51 @@
+1. Báo cáo Phân tích & Thiết kế Giải pháp
+A. Định nghĩa Dữ liệu (Input/Output)
+Dữ liệu đầu vào (Input):
+
+userId: Định danh của khách hàng đang ngồi tại máy trạm.
+
+foodId: Mã món ăn khách hàng muốn đặt (ví dụ: "Mì xào bò").
+
+quantity: Số lượng món ăn.
+
+Kết quả mong đợi (Output):
+
+Thành công: Trừ tiền tài khoản, giảm số lượng trong kho, in ra thông báo "Đặt món thành công, đồ ăn đang được mang tới".
+
+Thất bại: Trả về thông báo lỗi cụ thể (Hết hàng hoặc Tài khoản không đủ số dư) và không thực hiện bất kỳ giao dịch nào (Rollback).
+
+B. Thiết kế Kiến trúc (Dependency Injection)
+Để đảm bảo tính Loose Coupling, OrderFoodService sẽ không tự khởi tạo các Repository. Thay vào đó, nó sẽ yêu cầu các phụ thuộc này thông qua Interface.
+
+InventoryRepository: Interface quản lý kho hàng.
+
+UserAccountRepository: Interface quản lý tài khoản người dùng.
+
+OrderFoodService: Chứa logic nghiệp vụ, nhận 2 Repository trên qua Constructor Injection.
+
+2. Quy trình xử lý Logic (Algorithm Steps)
+Quy trình được thiết kế theo các bước tuần tự để tránh "bẫy dữ liệu" (hết hàng hoặc thiếu tiền):
+
+Tiếp nhận yêu cầu: Lấy thông tin userId, foodId, và quantity.
+
+Kiểm tra tồn kho (Inventory Check):
+
+Gọi InventoryRepository để lấy số lượng tồn kho của foodId.
+
+Bẫy dữ liệu 1: Nếu stock < quantity, dừng quy trình và thông báo: "Rất tiếc, món này đã hết hàng!".
+
+Kiểm tra tài khoản (Account Check):
+
+Tính tổng tiền = quantity * đơn giá.
+
+Gọi UserAccountRepository để lấy số dư của userId.
+
+Bẫy dữ liệu 2: Nếu balance < tổng tiền, dừng quy trình và thông báo: "Số dư tài khoản không đủ để thực hiện giao dịch!".
+
+Thực thi giao dịch (Execution):
+
+Gọi InventoryRepository để trừ số lượng trong kho.
+
+Gọi UserAccountRepository để trừ tiền trong tài khoản người dùng.
+
+Phản hồi (Response): Trả về trạng thái thành công cho máy trạm của khách hàng.
